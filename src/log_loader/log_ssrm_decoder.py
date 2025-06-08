@@ -1,12 +1,13 @@
 # thermus/src/log_loader/log_ssrm_decoder.py
 
+import os
 import re
 import base64
 import gzip
 from collections import OrderedDict
 
 """
-decodes SSRM MEMORY DUMP blocks from logs and extracts [COM] lines
+decodes ssrm memory dump blocks and optionally saves them to the same directory as the original log
 """
 
 def decode_ssrm_block(log_text: str) -> str:
@@ -31,7 +32,7 @@ def decode_ssrm_block(log_text: str) -> str:
     unique_lines = list(OrderedDict.fromkeys(lines))
     normalized_lines = [arabic_digits_to_ascii(line) for line in unique_lines]
 
-    return extract_com_lines(normalized_lines)
+    return "\n".join(normalized_lines)
 
 def extract_com_lines(decoded_lines: list[str]) -> str:
     com_lines = []
@@ -44,15 +45,24 @@ def extract_com_lines(decoded_lines: list[str]) -> str:
 def arabic_digits_to_ascii(text: str) -> str:
     translation_table = {
         1632: 48,  # ٠ -> 0
-        1633: 49,  # ١ -> 1
-        1634: 50,  # ٢ -> 2
-        1635: 51,  # ٣ -> 3
-        1636: 52,  # ٤ -> 4
-        1637: 53,  # ٥ -> 5
-        1638: 54,  # ٦ -> 6
-        1639: 55,  # ٧ -> 7
-        1640: 56,  # ٨ -> 8
-        1641: 57,  # ٩ -> 9
+        1633: 49,
+        1634: 50,
+        1635: 51,
+        1636: 52,
+        1637: 53,
+        1638: 54,
+        1639: 55,
+        1640: 56,
+        1641: 57,
         1643: 46   # arabic decimal separator -> .
     }
     return text.translate(translation_table)
+
+def save_ssrm_log(decoded_text: str, original_log_path: str) -> str:
+    base_name = os.path.splitext(os.path.basename(original_log_path))[0]
+    output_path = os.path.join(os.path.dirname(original_log_path), base_name + "_ssrm.log")
+
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(decoded_text)
+
+    return output_path
