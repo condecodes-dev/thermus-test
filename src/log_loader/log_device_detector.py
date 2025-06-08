@@ -56,3 +56,8 @@ def extract_bracket_value(line: str, pattern: str) -> str:
     if match:
         return match.group(1).strip()
     return None
+
+def normalize_model_name(model: str | None) -> str:
+    if not model:
+        return "unknown_model"
+    return model.strip().replace(" ", "_").replace("/", "_").lower()
