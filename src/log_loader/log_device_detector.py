@@ -1,0 +1,58 @@
+# thermus/src/log_loader/log_device_detector.py
+
+import re
+
+"""
+extracts metadata from log lines based on known tags and soc model prefix
+"""
+
+def extract_device_info(log_lines: list[str]) -> dict:
+    device_info = {
+        "manufacturer": None,
+        "model": None,
+        "product_name": None,
+        "soc_model": None,
+        "android_version": None,
+        "system_build_id": None,
+        "vendor_build_id": None,
+        "chipset": "unknown"
+    }
+
+    for line in log_lines:
+        if "ro.soc.manufacturer" in line:
+            device_info["manufacturer"] = extract_bracket_value(line, r"ro\.soc\.manufacturer\]: \[(.*)\]")
+
+        if "ro.product.model" in line:
+            device_info["model"] = extract_bracket_value(line, r"ro\.product\.model\]: \[(.*)\]")
+
+        if "ro.product.name" in line:
+            device_info["product_name"] = extract_bracket_value(line, r"ro\.product\.name\]: \[(.*)\]")
+
+        if "ro.soc.model" in line:
+            device_info["soc_model"] = extract_bracket_value(line, r"ro\.soc\.model\]: \[(.*)\]")
+
+        if "ro.build.version.release" in line:
+            device_info["android_version"] = extract_bracket_value(line, r"ro\.build\.version\.release\]: \[(.*)\]")
+
+        if "ro.system.qb.id" in line:
+            device_info["system_build_id"] = extract_bracket_value(line, r"ro\.system\.qb\.id\]: \[(.*)\]")
+
+        if "ro.vendor.qb.id" in line:
+            device_info["vendor_build_id"] = extract_bracket_value(line, r"ro\.vendor\.qb\.id\]: \[(.*)\]")
+
+    soc_model = (device_info.get("soc_model") or "").lower()
+
+    if soc_model.startswith("sm"):
+        device_info["chipset"] = "qualcomm"
+    elif soc_model.startswith("mt"):
+        device_info["chipset"] = "mediatek"
+    elif soc_model.startswith("s"):
+        device_info["chipset"] = "exynos"
+
+    return device_info
+
+def extract_bracket_value(line: str, pattern: str) -> str:
+    match = re.search(pattern, line)
+    if match:
+        return match.group(1).strip()
+    return None
