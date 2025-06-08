@@ -1,0 +1,17 @@
+# bytecode and cache
+__pycache__/
+*.pyc
+
+# environment/config files
+*.env
+
+# logs
+*.log
+
+# temporary and dynamically created folders
+temp_logs/
+analysis/
+
+# system files
+.DS_Store
+Thumbs.db
