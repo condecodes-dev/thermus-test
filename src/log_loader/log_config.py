@@ -1,4 +1,4 @@
-# thermus/src/load_log/log_config.py
+# thermus/src/log_loader/log_config.py
 
 import os
 
