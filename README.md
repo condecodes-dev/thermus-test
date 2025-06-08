@@ -110,3 +110,23 @@ pipreqs . --force --encoding=utf-8
 
 Internal Project – Sidia Instituto de Ciência e Tecnologia  
 All rights reserved.
+
+---
+
+## ⚙️ System Dependencies (Linux/macOS)
+
+Some Python packages used by Thermus (such as `matplotlib`, `pillow`, or `seaborn`) may require system libraries:
+
+### Ubuntu / Debian:
+```bash
+sudo apt update
+sudo apt install -y build-essential python3-dev libfreetype6-dev libpng-dev zlib1g-dev
+```
+
+### macOS (via Homebrew):
+```bash
+brew install freetype libpng zlib
+```
+
+> On Windows, most dependencies are bundled and installed automatically via `pip`.
+
