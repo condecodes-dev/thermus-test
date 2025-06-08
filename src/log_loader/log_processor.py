@@ -5,6 +5,7 @@ from .log_config import ANALYSIS_DIR
 from .log_device_detector import extract_device_info, normalize_model_name
 from .log_format_detector import detect_log_format
 from .log_info_saver import save_log_info
+from .log_file_loader import load_log_file, extract_dump_timestamp
 
 """
 orchestrates log loading, format detection, device metadata extraction,
@@ -12,10 +13,14 @@ ssrm decoding and prepares output structure for future analysis
 """
 
 def process_log(log_path: str) -> dict:
-    with open(log_path, "r", encoding="utf-8", errors="ignore") as f:
-        log_text = f.read()
+    # load log as list of lines
+    log_lines = load_log_file(log_path)
 
-    log_lines = log_text.splitlines()
+    if not log_lines:
+        raise ValueError(f"Failed to read log from path: {log_path}")
+
+    log_text = "\n".join(log_lines)
+    dump_timestamp = extract_dump_timestamp(log_lines)
 
     # extract device info and normalize model name
     device_info = extract_device_info(log_lines)
@@ -39,6 +44,7 @@ def process_log(log_path: str) -> dict:
         "log_path": log_path,
         "ssrm_log_path": ssrm_log_path,
         "analysis_output_dir": output_dir,
+        "dump_timestamp": dump_timestamp,
         "device_info": device_info
     }
 
