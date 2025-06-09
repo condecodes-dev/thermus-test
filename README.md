@@ -113,7 +113,7 @@ All rights reserved.
 
 ---
 
-## ⚙️ System Dependencies (Linux/macOS)
+## System Dependencies (Linux/macOS)
 
 Some Python packages used by Thermus (such as `matplotlib`, `pillow`, or `seaborn`) may require system libraries:
 
